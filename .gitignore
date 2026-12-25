@@ -1,0 +1,8 @@
+# İşletim sistemi ve editör geçici dosyaları
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log
+.env
+.vscode/
+.idea/

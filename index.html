@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#3b1d8f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Süper Parkur Dünyası</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Üst Kontrol Çubuğu (Menü Ekranlarında Görünür) -->
+    <header id="menu-topbar" class="menu-topbar">
+      <div class="brand-badge">
+        <span class="brand-icon">🌟</span>
+        <span class="brand-title">Süper Parkur Dünyası</span>
+      </div>
+
+      <!-- Adım Göstergesi -->
+      <nav class="step-pills" aria-label="Oyun Adımları">
+        <button type="button" class="step-pill active" data-goto="avatar" id="pill-avatar">
+          <span class="step-num">1</span> Avatar Seç
+        </button>
+        <span class="step-arrow">➜</span>
+        <button type="button" class="step-pill" data-goto="name" id="pill-name">
+          <span class="step-num">2</span> İsim Seç
+        </button>
+        <span class="step-arrow">➜</span>
+        <button type="button" class="step-pill" data-goto="map" id="pill-map">
+          <span class="step-num">3</span> Harita Seç
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" id="btn-sound-menu" class="icon-btn" title="Ses Aç/Kapat" aria-label="Ses Aç/Kapat">🔊</button>
+        <button type="button" id="btn-fullscreen-menu" class="icon-btn" title="Tam Ekran" aria-label="Tam Ekran">⛶</button>
+      </div>
+    </header>
+
+    <!-- EKRAN 1: AVATAR SEÇİMİ -->
+    <section id="screen-avatar" class="screen active">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h1>✨ Karakterini Seç! ✨</h1>
+          <p>Parkura başlamak için en sevdiğin avatara dokun</p>
+        </div>
+
+        <div id="avatar-grid" class="avatar-grid">
+          <!-- JS tarafından canlı animasyonlu avatar kartları oluşturulur -->
+        </div>
+
+        <div class="panel-footer">
+          <button type="button" id="btn-avatar-next" class="primary-btn pulse-btn">
+            İsim Seçmeye Geç ➜
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EKRAN 2: İSİM SEÇİMİ -->
+    <section id="screen-name" class="screen">
+      <div class="panel-card narrow-card">
+        <div class="panel-header">
+          <h1>🏷️ İsmini Seç!</h1>
+          <p>Oyunda karakterinin üzerinde görünecek ismini yaz</p>
+        </div>
+
+        <div class="name-preview-stage">
+          <canvas id="name-preview-canvas" width="220" height="170"></canvas>
+        </div>
+
+        <div class="name-input-group">
+          <input
+            type="text"
+            id="player-name-input"
+            maxlength="16"
+            placeholder="İsmini buraya yaz..."
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <div class="quick-names">
+          <span class="quick-label">Hızlı İsimler:</span>
+          <button type="button" class="chip-btn" data-name="Yıldız Kız">⭐ Yıldız Kız</button>
+          <button type="button" class="chip-btn" data-name="Prenses">👑 Prenses</button>
+          <button type="button" class="chip-btn" data-name="Süper Kaşif">🚀 Süper Kaşif</button>
+          <button type="button" class="chip-btn" data-name="Şimşek">⚡ Şimşek</button>
+          <button type="button" class="chip-btn" data-name="Kelebek">🦋 Kelebek</button>
+        </div>
+
+        <div class="panel-footer split-footer">
+          <button type="button" id="btn-name-back" class="secondary-btn">⬅ Avatar Değiştir</button>
+          <button type="button" id="btn-name-next" class="primary-btn pulse-btn">Harita Seç ➜</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EKRAN 3: HARİTA SEÇİMİ (6 PARKUR) -->
+    <section id="screen-map" class="screen">
+      <div class="panel-card wide-card">
+        <div class="panel-header compact-header">
+          <div class="player-greeting">
+            <canvas id="mini-avatar-canvas" width="56" height="56"></canvas>
+            <div>
+              <h1 id="greeting-title">Hazır mısın, Oyuncu?</h1>
+              <p>Oynamak istediğin parkur haritasını seç ve tur başlasın!</p>
+            </div>
+          </div>
+          <button type="button" id="btn-change-profile" class="secondary-btn small-btn">✏️ Avatar / İsim</button>
+        </div>
+
+        <div id="map-grid" class="map-grid">
+          <!-- JS tarafından 6 parkur haritası kartı oluşturulur -->
+        </div>
+      </div>
+    </section>
+
+    <!-- EKRAN 4: PARKUR OYUN EKRANI -->
+    <section id="screen-game" class="screen game-screen">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Oyun İçi Üst Bilgi Çubuğu (HUD) -->
+      <div class="game-hud">
+        <div class="hud-left">
+          <button type="button" id="btn-exit-map" class="hud-btn" title="Harita Seçimine Dön">
+            🗺️ <span>Haritalar</span>
+          </button>
+          <div class="hud-badge map-title-badge" id="hud-map-name">1. Yıldız Parkuru</div>
+        </div>
+
+        <div class="hud-center">
+          <div class="progress-track" title="Parkur İlerlemesi">
+            <span class="progress-start">🚩</span>
+            <div class="progress-bar-bg">
+              <div id="hud-progress-fill" class="progress-bar-fill"></div>
+              <div id="hud-progress-runner" class="progress-runner">🏃</div>
+            </div>
+            <span class="progress-end">🏁</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-badge star-badge">
+            ⭐ <span id="hud-stars">0 / 20</span>
+          </div>
+          <div class="hud-badge time-badge">
+            ⏱️ <span id="hud-time">00:00</span>
+          </div>
+          <button type="button" id="btn-restart-map" class="hud-icon-btn" title="Baştan Başla">🔄</button>
+          <button type="button" id="btn-sound-game" class="hud-icon-btn" title="Ses Aç/Kapat">🔊</button>
+          <button type="button" id="btn-fullscreen-game" class="hud-icon-btn" title="Tam Ekran">⛶</button>
+        </div>
+      </div>
+
+      <!-- Geri Sayım ve Bildirim Katmanı -->
+      <div id="countdown-overlay" class="countdown-overlay hidden">
+        <div id="countdown-map-label" class="countdown-map-label">1. Yıldız Parkuru</div>
+        <div id="countdown-number" class="countdown-number">3</div>
+      </div>
+
+      <div id="toast-banner" class="toast-banner hidden">🚩 Kayıt Noktası!</div>
+
+      <!-- Android Tablet Dokunmatik Kontroller -->
+      <div id="touch-controls" class="touch-controls">
+        <div class="dpad-zone" id="dpad-zone">
+          <button type="button" id="btn-left" class="touch-btn dir-btn" aria-label="Sola Git">
+            ◀
+          </button>
+          <button type="button" id="btn-right" class="touch-btn dir-btn" aria-label="Sağa Git">
+            ▶
+          </button>
+        </div>
+
+        <div class="action-zone">
+          <button type="button" id="btn-jump" class="touch-btn jump-btn" aria-label="Zıpla">
+            <span class="jump-arrow">⬆</span>
+            <span class="jump-label">ZIPLA</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tur Tamamlandı (Zafer) Kutlama Penceresi -->
+      <div id="victory-modal" class="modal-backdrop hidden">
+        <div class="victory-card">
+          <div class="victory-crown">🏆</div>
+          <h2 id="victory-title">Tebrikler!</h2>
+          <p id="victory-subtitle">1. Yıldız Parkuru Tamamlandı!</p>
+
+          <div class="victory-avatar-box">
+            <canvas id="victory-avatar-canvas" width="140" height="130"></canvas>
+          </div>
+
+          <div class="victory-stats">
+            <div class="stat-pill">
+              <span class="stat-label">Toplanan Yıldız</span>
+              <span class="stat-value" id="victory-stars">⭐ 18 / 20</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-label">Bitirme Süresi</span>
+              <span class="stat-value" id="victory-time">⏱️ 00:42</span>
+            </div>
+          </div>
+
+          <div class="victory-actions">
+            <button type="button" id="btn-victory-replay" class="secondary-btn">🔄 Tekrar Oyna</button>
+            <button type="button" id="btn-victory-maps" class="secondary-btn">🗺️ Harita Seç</button>
+            <button type="button" id="btn-victory-next" class="primary-btn pulse-btn">Sonraki Parkur ➜</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
