@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Sevimli Animasyonlu Karakterler (Avatarlar) & İsim Etiketi Çizici
+   Sevimli Animasyonlu Karakterler, Prenses Ceylin, Canavarlar ve Boss Çizici
    ========================================================================== */
 
 (function () {
@@ -121,10 +121,6 @@
     ctx.restore();
   }
 
-  /**
-   * Avatar Çizici
-   * (x, y) karakterin ayaklarının bastığı alt-orta noktadır!
-   */
   function drawAvatar(ctx, avatarOrId, x, y, opts) {
     const av = typeof avatarOrId === "string" ? getAvatarById(avatarOrId) : (avatarOrId || AVATARS[0]);
     const o = opts || {};
@@ -136,18 +132,17 @@
     const vy = o.vy || 0;
     const squashX = o.squashX || 1;
     const squashY = o.squashY || 1;
+    const attackAnim = o.attackAnim || 0;
 
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale * facing * squashX, scale * squashY);
 
-    // Nefes alma / koşma zıplaması
     const idleBob = isGrounded && !isRunning ? Math.sin(time * 4.5) * 1.6 : 0;
     const runCycle = isRunning ? time * 15 : 0;
     const runBounce = isGrounded && isRunning ? Math.abs(Math.sin(runCycle)) * -3.5 : 0;
     const offsetY = idleBob + runBounce;
 
-    // Bacak ve kol açıları
     let legSwing = 0;
     let armSwing = 0;
     if (!isGrounded) {
@@ -160,7 +155,10 @@
       armSwing = Math.sin(time * 3) * 0.08;
     }
 
-    // Arka Aksesuarlar (Peri Kanatları, Kedi Kuyruğu, Ninja Kurdelesi, Astronot Çantası, Unicorn Yelesi)
+    if (attackAnim > 0) {
+      armSwing = -1.35 * attackAnim;
+    }
+
     if (av.id === "forest_fairy") {
       const flap = Math.sin(time * (isGrounded ? 10 : 24)) * 0.22;
       ctx.save();
@@ -218,7 +216,7 @@
     // Arka Kol
     ctx.save();
     ctx.translate(-3, -27 + offsetY);
-    ctx.rotate(-armSwing);
+    ctx.rotate(-armSwing * 0.6);
     ctx.fillStyle = av.secondaryColor;
     drawRoundedRect(ctx, -3.5, 0, 7, 13, 3.5);
     ctx.fill();
@@ -233,12 +231,11 @@
     ctx.fill();
     ctx.restore();
 
-    // Gövde / Kıyafet
+    // Gövde
     ctx.fillStyle = av.bodyColor;
     ctx.strokeStyle = "rgba(25, 12, 55, 0.45)";
     ctx.lineWidth = 1.6;
     if (av.id === "star_princess" || av.id === "forest_fairy" || av.id === "ocean_hero") {
-      // Elbise kesimi
       ctx.beginPath();
       ctx.moveTo(-8, -30 + offsetY);
       ctx.lineTo(8, -30 + offsetY);
@@ -253,7 +250,6 @@
       ctx.stroke();
     }
 
-    // Gövde Ön Detayı
     if (av.id === "star_princess") {
       drawTinyStar(ctx, 2, -21 + offsetY, 5, 2.4, "#ffd166");
     } else if (av.id === "astronaut" || av.id === "super_robot") {
@@ -279,7 +275,7 @@
     ctx.stroke();
     ctx.restore();
 
-    // Ön Kol
+    // Ön Kol + Vuruş Parıltısı
     ctx.save();
     ctx.translate(4, -27 + offsetY);
     ctx.rotate(armSwing);
@@ -289,12 +285,16 @@
     drawRoundedRect(ctx, -3.5, 0, 7, 13, 3.5);
     ctx.fill();
     ctx.stroke();
+    if (attackAnim > 0) {
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(10, 8, 18, -0.9, 0.9);
+      ctx.stroke();
+    }
     ctx.restore();
 
-    // Baş (Kafa)
     const headY = -42 + offsetY;
-
-    // Uzun arka saç (Prenses & Okyanus)
     if (av.id === "star_princess" || av.id === "ocean_hero") {
       ctx.fillStyle = av.hairColor;
       ctx.beginPath();
@@ -302,7 +302,6 @@
       ctx.fill();
     }
 
-    // Kedi Kulakları
     if (av.id === "cute_cat") {
       ctx.fillStyle = av.bodyColor;
       ctx.beginPath();
@@ -311,24 +310,14 @@
       ctx.lineTo(-3, headY - 13);
       ctx.closePath();
       ctx.fill();
-
       ctx.beginPath();
       ctx.moveTo(3, headY - 13);
       ctx.lineTo(13, headY - 20);
       ctx.lineTo(12, headY - 6);
       ctx.closePath();
       ctx.fill();
-
-      ctx.fillStyle = "#ff8fab";
-      ctx.beginPath();
-      ctx.moveTo(-11, headY - 8);
-      ctx.lineTo(-13, headY - 16);
-      ctx.lineTo(-5, headY - 12);
-      ctx.closePath();
-      ctx.fill();
     }
 
-    // Ana Kafa Şekli
     ctx.fillStyle = av.id === "astronaut" ? "#ffffff" : av.skinColor;
     ctx.strokeStyle = "rgba(25, 12, 55, 0.48)";
     ctx.lineWidth = 1.7;
@@ -341,41 +330,31 @@
     ctx.fill();
     ctx.stroke();
 
-    // Özel Başlık / Maske / Saç / Vizör
     if (av.id === "astronaut") {
-      // Uzay Kaskı Camı
       const visorGrad = ctx.createLinearGradient(-8, headY - 8, 10, headY + 8);
       visorGrad.addColorStop(0, "#1d3557");
       visorGrad.addColorStop(1, "#00b4d8");
       ctx.fillStyle = visorGrad;
       drawRoundedRect(ctx, -8, headY - 8, 19, 15, 7);
       ctx.fill();
-
-      // Kask Cam Parlaması
       ctx.fillStyle = "rgba(255,255,255,0.65)";
       ctx.beginPath();
       ctx.ellipse(-2, headY - 4, 3.5, 1.8, -0.4, 0, Math.PI * 2);
       ctx.fill();
     } else if (av.id === "ninja") {
-      // Ninja Maskesi (Sadece göz kısmı açık)
       ctx.fillStyle = av.bodyColor;
       ctx.beginPath();
       ctx.arc(0, headY, 14.2, 0, Math.PI * 2);
       ctx.fill();
-
       ctx.fillStyle = av.skinColor;
       drawRoundedRect(ctx, -7, headY - 5, 18, 8, 4);
       ctx.fill();
-
-      // Kırmızı Alın Bandı
       ctx.fillStyle = av.secondaryColor;
       ctx.fillRect(-13.5, headY - 8, 27, 4);
     } else if (av.id === "super_robot") {
-      // Dijital Ekran Yüzü
       ctx.fillStyle = "#191233";
       drawRoundedRect(ctx, -10, headY - 8, 22, 15, 5);
       ctx.fill();
-      // Robot Anteni
       ctx.strokeStyle = "#4cc9f0";
       ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -386,21 +365,16 @@
       ctx.beginPath();
       ctx.arc(0, headY - 22, 3.8, 0, Math.PI * 2);
       ctx.fill();
-    } else {
-      // Saç Kakülü (Prenses, Peri, Okyanus)
-      if (av.id !== "cute_cat" && av.id !== "unicorn") {
-        ctx.fillStyle = av.hairColor;
-        ctx.beginPath();
-        ctx.arc(-1, headY - 3, 13.8, Math.PI * 0.98, Math.PI * 2.02);
-        ctx.fill();
-      }
+    } else if (av.id !== "cute_cat" && av.id !== "unicorn") {
+      ctx.fillStyle = av.hairColor;
+      ctx.beginPath();
+      ctx.arc(-1, headY - 3, 13.8, Math.PI * 0.98, Math.PI * 2.02);
+      ctx.fill();
     }
 
-    // Gözler ve İfade (Astronot hariç görünür)
     if (av.id !== "astronaut") {
       const isBlinking = Math.sin(time * 1.9) > 0.96;
       const eyeColor = av.id === "super_robot" ? "#4cc9f0" : "#221242";
-
       if (isBlinking) {
         ctx.strokeStyle = eyeColor;
         ctx.lineWidth = 2;
@@ -416,8 +390,6 @@
         ctx.arc(-1, headY - 1, 2.3, 0, Math.PI * 2);
         ctx.arc(8, headY - 1, 2.3, 0, Math.PI * 2);
         ctx.fill();
-
-        // Göz ışıltısı
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.arc(-0.3, headY - 1.8, 0.9, 0, Math.PI * 2);
@@ -425,7 +397,6 @@
         ctx.fill();
       }
 
-      // Pembe yanaklar & gülümseme (Ninja ve Robot hariç)
       if (av.id !== "ninja" && av.id !== "super_robot") {
         ctx.fillStyle = "rgba(255, 105, 155, 0.45)";
         ctx.beginPath();
@@ -440,21 +411,8 @@
         ctx.arc(3.8, headY + 3, 3, 0.15 * Math.PI, 0.85 * Math.PI);
         ctx.stroke();
       }
-
-      // Kedi Bıyıkları
-      if (av.id === "cute_cat") {
-        ctx.strokeStyle = "rgba(90, 45, 12, 0.55)";
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(-7, headY + 2);
-        ctx.lineTo(-14, headY + 1);
-        ctx.moveTo(-7, headY + 4.5);
-        ctx.lineTo(-14, headY + 5.5);
-        ctx.stroke();
-      }
     }
 
-    // Üst Taçlar / Boynuz / Çiçek Tacı
     if (av.id === "star_princess") {
       ctx.fillStyle = "#ffd166";
       ctx.strokeStyle = "#d97706";
@@ -471,7 +429,6 @@
       ctx.fill();
       ctx.stroke();
     } else if (av.id === "unicorn") {
-      // Altın Sihirli Boynuz
       ctx.fillStyle = "#ffd166";
       ctx.strokeStyle = "#e09f3e";
       ctx.lineWidth = 1.2;
@@ -483,7 +440,6 @@
       ctx.fill();
       ctx.stroke();
     } else if (av.id === "forest_fairy") {
-      // Çiçek Tacı
       const flowerCols = ["#ff70a6", "#ffd166", "#70d6ff"];
       for (let i = 0; i < 3; i++) {
         ctx.fillStyle = flowerCols[i];
@@ -492,7 +448,6 @@
         ctx.fill();
       }
     } else if (av.id === "ocean_hero") {
-      // İnci Tacı
       ctx.fillStyle = "#caf0f8";
       ctx.beginPath();
       ctx.arc(-5, headY - 13, 3, 0, Math.PI * 2);
@@ -505,8 +460,307 @@
   }
 
   /**
-   * Karakterin Başının Üstündeki Oyuncu İsmi Etiketi
+   * 👑 PRENSES CEYLİN - Kurtarıcı Sihirli Prenses Çizici!
+   * phase: "enter" | "cast" (sihirli değnekle ateş) | "wave" (el sallama) | "exit"
    */
+  function drawPrincessCeylin(ctx, x, y, time, phase, scale) {
+    const sc = scale || 1.15;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(sc, sc);
+
+    // Sihirli Altın Aura Halesi
+    const glowR = 38 + Math.sin(time * 8) * 5;
+    const aura = ctx.createRadialGradient(0, -28, 6, 0, -28, glowR);
+    aura.addColorStop(0, "rgba(255, 230, 128, 0.72)");
+    aura.addColorStop(0.55, "rgba(255, 112, 166, 0.36)");
+    aura.addColorStop(1, "rgba(255, 209, 102, 0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -28, glowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Melek / Peri Işıltı Kanatları
+    const flap = Math.sin(time * 14) * 0.25;
+    ctx.save();
+    ctx.translate(-5, -30);
+    ctx.rotate(-0.2 + flap);
+    ctx.fillStyle = "rgba(255, 240, 250, 0.85)";
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.ellipse(-12, -5, 14, 8, -0.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Uzun Dalgalı Saç (Arka)
+    ctx.fillStyle = "#5a2a82";
+    ctx.beginPath();
+    ctx.arc(-4, -39, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Kraliyet Pembe-Altın Prenses Elbisesi
+    const dressGrad = ctx.createLinearGradient(0, -33, 0, -4);
+    dressGrad.addColorStop(0, "#ff4d94");
+    dressGrad.addColorStop(1, "#ff9ebb");
+    ctx.fillStyle = dressGrad;
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-9, -32);
+    ctx.lineTo(9, -32);
+    ctx.lineTo(18, -6);
+    ctx.quadraticCurveTo(0, -2, -18, -6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    drawTinyStar(ctx, 0, -20, 6, 2.8, "#ffd166");
+
+    // Sol Kol: Sihirli Değnek Tutuşu veya El Sallama!
+    ctx.save();
+    ctx.translate(9, -29);
+    if (phase === "wave" || phase === "exit") {
+      // El Sallama Animasyonu 👋💖
+      const waveAngle = -2.15 + Math.sin(time * 18) * 0.48;
+      ctx.rotate(waveAngle);
+      ctx.fillStyle = "#ffe0c8";
+      drawRoundedRect(ctx, -3, 0, 6, 15, 3);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 16, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Sihirli Değneği İleri Uzatma 🪄✨
+      const castAngle = -1.15 + Math.sin(time * 12) * 0.18;
+      ctx.rotate(castAngle);
+      ctx.fillStyle = "#ffe0c8";
+      drawRoundedRect(ctx, -3, 0, 6, 14, 3);
+      ctx.fill();
+
+      // Sihirli Değnek Çubuğu + Parlayan Yıldız Ucu
+      ctx.strokeStyle = "#ffd166";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 13);
+      ctx.lineTo(0, 32);
+      ctx.stroke();
+      drawTinyStar(ctx, 0, 35, 9, 4.2, "#fff3b0");
+    }
+    ctx.restore();
+
+    // Kafa ve Gülümseyen Yüz
+    const headY = -44;
+    ctx.fillStyle = "#ffe2cc";
+    ctx.strokeStyle = "#7a3b69";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, headY, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Saç Kakülü
+    ctx.fillStyle = "#5a2a82";
+    ctx.beginPath();
+    ctx.arc(-1, headY - 3, 14, Math.PI * 0.96, Math.PI * 2.04);
+    ctx.fill();
+
+    // Işıltılı Gözler & Gülümseme
+    ctx.fillStyle = "#2b135e";
+    ctx.beginPath();
+    ctx.arc(-3, headY - 1, 2.4, 0, Math.PI * 2);
+    ctx.arc(6, headY - 1, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(-2.2, headY - 1.8, 1, 0, Math.PI * 2);
+    ctx.arc(6.8, headY - 1.8, 1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255, 92, 152, 0.5)";
+    ctx.beginPath();
+    ctx.ellipse(-6.5, headY + 3, 2.8, 1.7, 0, 0, Math.PI * 2);
+    ctx.ellipse(9.5, headY + 3, 2.8, 1.7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#7a2858";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(1.8, headY + 3, 3.5, 0.12 * Math.PI, 0.88 * Math.PI);
+    ctx.stroke();
+
+    // Altın Prenses Tacı 👑
+    ctx.fillStyle = "#ffd166";
+    ctx.strokeStyle = "#d97706";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-9, headY - 12);
+    ctx.lineTo(-11, headY - 23);
+    ctx.lineTo(-4, headY - 17);
+    ctx.lineTo(0, headY - 27);
+    ctx.lineTo(4, headY - 17);
+    ctx.lineTo(11, headY - 23);
+    ctx.lineTo(9, headY - 12);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Başının Üstünde "👑 Prenses Ceylin" Etiketi
+    drawNameTag(ctx, x, y - 82 * sc, "👑 Prenses Ceylin", "#ff70a6");
+  }
+
+  /**
+   * Minik Saldıran Canavar Çizici (2D)
+   */
+  function drawMonster2D(ctx, m, worldId, time) {
+    if (m.dead) return;
+    ctx.save();
+    const bob = Math.abs(Math.sin(time * 9 + m.id)) * -4;
+    ctx.translate(m.x, m.y + bob);
+    ctx.scale(m.facing || 1, 1);
+
+    let bodyCol = "#ff4d6d";
+    let hornCol = "#ffd166";
+    if (worldId === "doga") { bodyCol = "#7209b7"; hornCol = "#80ed99"; }
+    else if (worldId === "uzay") { bodyCol = "#f72585"; hornCol = "#4cc9f0"; }
+    else if (worldId === "cennet") { bodyCol = "#fb7185"; hornCol = "#fde047"; }
+    else if (worldId === "okyanus") { bodyCol = "#e63946"; hornCol = "#ffb703"; }
+    else if (worldId === "yanardag") { bodyCol = "#d00000"; hornCol = "#ff9e00"; }
+    else if (worldId === "cehennem") { bodyCol = "#590d22"; hornCol = "#ff4800"; }
+
+    // Boynuzlar / Dikenler
+    ctx.fillStyle = hornCol;
+    ctx.beginPath();
+    ctx.moveTo(-12, -18);
+    ctx.lineTo(-17, -29);
+    ctx.lineTo(-5, -22);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(5, -22);
+    ctx.lineTo(17, -29);
+    ctx.lineTo(12, -18);
+    ctx.closePath();
+    ctx.fill();
+
+    // Gövde
+    ctx.fillStyle = m.hitFlash > 0 ? "#ffffff" : bodyCol;
+    ctx.strokeStyle = "#1b0b2e";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, -13, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Kızgın Gözler
+    ctx.fillStyle = "#ffe066";
+    ctx.beginPath();
+    ctx.arc(-3, -15, 3.3, 0, Math.PI * 2);
+    ctx.arc(6, -15, 3.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#111";
+    ctx.beginPath();
+    ctx.arc(-2, -15, 1.5, 0, Math.PI * 2);
+    ctx.arc(7, -15, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Kızgın Kaşlar & Dişler
+    ctx.strokeStyle = "#111";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-7, -20);
+    ctx.lineTo(0, -17);
+    ctx.moveTo(10, -20);
+    ctx.lineTo(3, -17);
+    ctx.stroke();
+
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(-4, -8);
+    ctx.lineTo(-2, -4);
+    ctx.lineTo(0, -8);
+    ctx.moveTo(3, -8);
+    ctx.lineTo(5, -4);
+    ctx.lineTo(7, -8);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /**
+   * Dev Boss Çizici (2D)
+   */
+  function drawBoss2D(ctx, boss, time) {
+    if (!boss || boss.dead) return;
+    ctx.save();
+    const hover = Math.sin(time * 4) * 5;
+    ctx.translate(boss.x, boss.y + hover);
+    ctx.scale(boss.facing || -1, 1);
+
+    // Kanatlar / Pelerin
+    ctx.fillStyle = boss.accentColor || "#ff9e00";
+    ctx.beginPath();
+    ctx.moveTo(-15, -48);
+    ctx.lineTo(-56, -78 + Math.sin(time * 10) * 10);
+    ctx.lineTo(-42, -26);
+    ctx.closePath();
+    ctx.fill();
+
+    // Dev Gövde
+    ctx.fillStyle = boss.hitFlash > 0 ? "#ffffff" : (boss.color || "#9d0208");
+    ctx.strokeStyle = "#ffd166";
+    ctx.lineWidth = 3;
+    drawRoundedRect(ctx, -34, -74, 68, 70, 22);
+    ctx.fill();
+    ctx.stroke();
+
+    // Dev Boynuzlar / Taç
+    ctx.fillStyle = "#ffd166";
+    ctx.beginPath();
+    ctx.moveTo(-26, -72);
+    ctx.lineTo(-38, -102);
+    ctx.lineTo(-10, -74);
+    ctx.moveTo(26, -72);
+    ctx.lineTo(38, -102);
+    ctx.lineTo(10, -74);
+    ctx.closePath();
+    ctx.fill();
+
+    // Parlayan Gözler
+    ctx.fillStyle = "#ffbe0b";
+    ctx.beginPath();
+    ctx.arc(-8, -50, 7, 0, Math.PI * 2);
+    ctx.arc(16, -50, 7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1a0000";
+    ctx.beginPath();
+    ctx.arc(-6, -50, 3, 0, Math.PI * 2);
+    ctx.arc(18, -50, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Keskin Dişli Ağız
+    ctx.fillStyle = "#2b0505";
+    drawRoundedRect(ctx, -12, -32, 34, 14, 5);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    for (let t = -8; t <= 16; t += 8) {
+      ctx.beginPath();
+      ctx.moveTo(t, -32);
+      ctx.lineTo(t + 3, -24);
+      ctx.lineTo(t + 6, -32);
+      ctx.fill();
+    }
+
+    ctx.restore();
+
+    drawNameTag(ctx, boss.x, boss.y - 108, "🐉 " + boss.name + " (" + boss.hp + "/" + boss.maxHp + ")", "#ff4d6d");
+  }
+
   function drawNameTag(ctx, x, y, name, accentColor) {
     const label = (name || "Oyuncu").trim() || "Oyuncu";
     ctx.save();
@@ -518,7 +772,7 @@
     const bx = x - boxW / 2;
     const by = y - boxH;
 
-    ctx.fillStyle = "rgba(22, 11, 52, 0.76)";
+    ctx.fillStyle = "rgba(22, 11, 52, 0.78)";
     ctx.strokeStyle = accentColor || "#ffd166";
     ctx.lineWidth = 2;
     drawRoundedRect(ctx, bx, by, boxW, boxH, 11);
@@ -535,5 +789,8 @@
   window.AVATARS = AVATARS;
   window.getAvatarById = getAvatarById;
   window.drawAvatar = drawAvatar;
+  window.drawPrincessCeylin = drawPrincessCeylin;
+  window.drawMonster2D = drawMonster2D;
+  window.drawBoss2D = drawBoss2D;
   window.drawNameTag = drawNameTag;
 })();

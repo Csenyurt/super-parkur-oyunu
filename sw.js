@@ -1,4 +1,4 @@
-const CACHE_NAME = "super-parkur-v1";
+const CACHE_NAME = "super-parkur-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,6 +10,8 @@ const ASSETS = [
   "./js/audio.js",
   "./js/avatars.js",
   "./js/maps.js",
+  "./js/party.js",
+  "./js/renderer3d.js",
   "./js/game.js"
 ];
 
@@ -39,10 +41,19 @@ self.addEventListener("activate", function (event) {
   self.clients.claim();
 });
 
+// Network-first: İnternet varken en güncel sürümü alır, çevrimdışıyken önbellekten açar
 self.addEventListener("fetch", function (event) {
   event.respondWith(
-    caches.match(event.request).then(function (cached) {
-      return cached || fetch(event.request);
-    })
+    fetch(event.request)
+      .then(function (res) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(function (cache) {
+          cache.put(event.request, copy);
+        });
+        return res;
+      })
+      .catch(function () {
+        return caches.match(event.request);
+      })
   );
 });

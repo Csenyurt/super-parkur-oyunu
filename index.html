@@ -7,36 +7,42 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Süper Parkur Dünyası</title>
+  <title>Süper Parkur Dünyası 3D - 120 Parkur & Parti</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div id="app">
-    <!-- Üst Kontrol Çubuğu (Menü Ekranlarında Görünür) -->
+    <!-- Üst Kontrol Çubuğu (Lobi Ekranlarında Görünür) -->
     <header id="menu-topbar" class="menu-topbar">
       <div class="brand-badge">
         <span class="brand-icon">🌟</span>
-        <span class="brand-title">Süper Parkur Dünyası</span>
+        <span class="brand-title">Süper Parkur 3D</span>
       </div>
 
       <!-- Adım Göstergesi -->
       <nav class="step-pills" aria-label="Oyun Adımları">
         <button type="button" class="step-pill active" data-goto="avatar" id="pill-avatar">
-          <span class="step-num">1</span> Avatar Seç
+          <span class="step-num">1</span> Avatar
         </button>
         <span class="step-arrow">➜</span>
         <button type="button" class="step-pill" data-goto="name" id="pill-name">
-          <span class="step-num">2</span> İsim Seç
+          <span class="step-num">2</span> İsim
         </button>
         <span class="step-arrow">➜</span>
         <button type="button" class="step-pill" data-goto="map" id="pill-map">
-          <span class="step-num">3</span> Harita Seç
+          <span class="step-num">3</span> 120 Parkur
         </button>
       </nav>
 
       <div class="topbar-actions">
+        <button type="button" id="btn-party-open" class="party-top-btn" title="Arkadaşlarınla Parti Kur ve Oyla">
+          🎉 <span id="party-btn-label">Parti</span>
+        </button>
+        <button type="button" id="btn-mode-menu" class="mode-toggle-btn" title="3D / 2D Mod Değiştir">
+          🧊 3D Mod
+        </button>
         <button type="button" id="btn-sound-menu" class="icon-btn" title="Ses Aç/Kapat" aria-label="Ses Aç/Kapat">🔊</button>
         <button type="button" id="btn-fullscreen-menu" class="icon-btn" title="Tam Ekran" aria-label="Tam Ekran">⛶</button>
       </div>
@@ -47,14 +53,13 @@
       <div class="panel-card">
         <div class="panel-header">
           <h1>✨ Karakterini Seç! ✨</h1>
-          <p>Parkura başlamak için en sevdiğin avatara dokun</p>
+          <p>120 eşsiz parkur, Boss savaşları ve 3D macera için avatarına dokun</p>
         </div>
 
-        <div id="avatar-grid" class="avatar-grid">
-          <!-- JS tarafından canlı animasyonlu avatar kartları oluşturulur -->
-        </div>
+        <div id="avatar-grid" class="avatar-grid"></div>
 
-        <div class="panel-footer">
+        <div class="panel-footer split-center">
+          <button type="button" id="btn-party-from-avatar" class="party-cta-btn">🎉 Parti Lobisi</button>
           <button type="button" id="btn-avatar-next" class="primary-btn pulse-btn">
             İsim Seçmeye Geç ➜
           </button>
@@ -67,11 +72,11 @@
       <div class="panel-card narrow-card">
         <div class="panel-header">
           <h1>🏷️ İsmini Seç!</h1>
-          <p>Oyunda karakterinin üzerinde görünecek ismini yaz</p>
+          <p>Tek başına veya Parti'de arkadaşlarınla oynarken başının üstünde görünecek</p>
         </div>
 
         <div class="name-preview-stage">
-          <canvas id="name-preview-canvas" width="220" height="170"></canvas>
+          <canvas id="name-preview-canvas" width="220" height="165"></canvas>
         </div>
 
         <div class="name-input-group">
@@ -88,41 +93,50 @@
 
         <div class="quick-names">
           <span class="quick-label">Hızlı İsimler:</span>
+          <button type="button" class="chip-btn" data-name="Ceylin">👑 Ceylin</button>
           <button type="button" class="chip-btn" data-name="Yıldız Kız">⭐ Yıldız Kız</button>
-          <button type="button" class="chip-btn" data-name="Prenses">👑 Prenses</button>
           <button type="button" class="chip-btn" data-name="Süper Kaşif">🚀 Süper Kaşif</button>
           <button type="button" class="chip-btn" data-name="Şimşek">⚡ Şimşek</button>
-          <button type="button" class="chip-btn" data-name="Kelebek">🦋 Kelebek</button>
+          <button type="button" class="chip-btn" data-name="Ejder Avcısı">🐉 Ejder Avcısı</button>
         </div>
 
         <div class="panel-footer split-footer">
-          <button type="button" id="btn-name-back" class="secondary-btn">⬅ Avatar Değiştir</button>
-          <button type="button" id="btn-name-next" class="primary-btn pulse-btn">Harita Seç ➜</button>
+          <button type="button" id="btn-name-back" class="secondary-btn">⬅ Avatar</button>
+          <button type="button" id="btn-name-next" class="primary-btn pulse-btn">120 Parkur Seç ➜</button>
         </div>
       </div>
     </section>
 
-    <!-- EKRAN 3: HARİTA SEÇİMİ (6 PARKUR) -->
+    <!-- EKRAN 3: 7 DÜNYA & 120 EŞSİZ PARKUR SEÇİMİ -->
     <section id="screen-map" class="screen">
       <div class="panel-card wide-card">
         <div class="panel-header compact-header">
           <div class="player-greeting">
-            <canvas id="mini-avatar-canvas" width="56" height="56"></canvas>
+            <canvas id="mini-avatar-canvas" width="54" height="54"></canvas>
             <div>
               <h1 id="greeting-title">Hazır mısın, Oyuncu?</h1>
-              <p>Oynamak istediğin parkur haritasını seç ve tur başlasın!</p>
+              <p>7 Dünya • 120 Eşsiz Parkur • Her 5 Parkurda 🐉 Boss Savaşı!</p>
             </div>
           </div>
-          <button type="button" id="btn-change-profile" class="secondary-btn small-btn">✏️ Avatar / İsim</button>
+          <div class="map-header-actions">
+            <div class="boss-progress-pill" id="menu-boss-pill">⚔️ Boss Sayacı: 0 / 5</div>
+            <button type="button" id="btn-party-from-map" class="party-cta-btn small-btn">🎉 Parti & Oylama</button>
+            <button type="button" id="btn-change-profile" class="secondary-btn small-btn">✏️ Karakter</button>
+          </div>
         </div>
 
-        <div id="map-grid" class="map-grid">
-          <!-- JS tarafından 6 parkur haritası kartı oluşturulur -->
-        </div>
+        <!-- 7 Dünya Sekmesi (Cehennem Dahil!) -->
+        <div id="world-tabs" class="world-tabs"></div>
+
+        <!-- Seçili Dünyanın Açıklaması -->
+        <div id="world-banner" class="world-banner"></div>
+
+        <!-- Seçili Dünyadaki Eşsiz Parkurlar Izgarası -->
+        <div id="level-grid" class="level-grid"></div>
       </div>
     </section>
 
-    <!-- EKRAN 4: PARKUR OYUN EKRANI -->
+    <!-- EKRAN 4: 3D / 2D PARKUR OYUN EKRANI -->
     <section id="screen-game" class="screen game-screen">
       <canvas id="game-canvas"></canvas>
 
@@ -130,9 +144,12 @@
       <div class="game-hud">
         <div class="hud-left">
           <button type="button" id="btn-exit-map" class="hud-btn" title="Harita Seçimine Dön">
-            🗺️ <span>Haritalar</span>
+            🗺️ <span>Parkurlar</span>
           </button>
-          <div class="hud-badge map-title-badge" id="hud-map-name">1. Yıldız Parkuru</div>
+          <div class="hud-badge map-title-badge" id="hud-map-name">Parkur #1</div>
+          <div class="hud-badge hearts-badge" id="hud-hearts" title="Can ve Prenses Ceylin Koruması">
+            ❤️❤️❤️❤️ 👑
+          </div>
         </div>
 
         <div class="hud-center">
@@ -147,38 +164,61 @@
         </div>
 
         <div class="hud-right">
+          <div class="hud-badge boss-counter-badge" id="hud-boss-counter" title="Her 5 parkurda bir Boss savaşı!">
+            ⚔️ Boss: 0/5
+          </div>
           <div class="hud-badge star-badge">
-            ⭐ <span id="hud-stars">0 / 20</span>
+            ⭐ <span id="hud-stars">0</span>
           </div>
           <div class="hud-badge time-badge">
             ⏱️ <span id="hud-time">00:00</span>
           </div>
+          <button type="button" id="btn-mode-game" class="hud-mode-btn" title="3D / 2D Görünüm Değiştir">🧊 3D</button>
           <button type="button" id="btn-restart-map" class="hud-icon-btn" title="Baştan Başla">🔄</button>
           <button type="button" id="btn-sound-game" class="hud-icon-btn" title="Ses Aç/Kapat">🔊</button>
           <button type="button" id="btn-fullscreen-game" class="hud-icon-btn" title="Tam Ekran">⛶</button>
         </div>
       </div>
 
+      <!-- DEV BOSS CAN ÇUBUĞU -->
+      <div id="boss-hud-bar" class="boss-hud-bar hidden">
+        <div class="boss-hud-title" id="boss-hud-title">🐉 Volkan Magma Lordu</div>
+        <div class="boss-hp-track">
+          <div id="boss-hp-fill" class="boss-hp-fill"></div>
+        </div>
+      </div>
+
+      <!-- PRENSES CEYLİN SİHİRLİ KURTARMA BAŞLIĞI -->
+      <div id="ceylin-banner" class="ceylin-banner hidden">
+        👑 Prenses Ceylin: "Korkma, sihirli değneğimle yardıma geldim! ✨🪄"
+      </div>
+
       <!-- Geri Sayım ve Bildirim Katmanı -->
       <div id="countdown-overlay" class="countdown-overlay hidden">
-        <div id="countdown-map-label" class="countdown-map-label">1. Yıldız Parkuru</div>
+        <div id="countdown-map-label" class="countdown-map-label">Parkur #1</div>
         <div id="countdown-number" class="countdown-number">3</div>
       </div>
 
       <div id="toast-banner" class="toast-banner hidden">🚩 Kayıt Noktası!</div>
 
-      <!-- Android Tablet Dokunmatik Kontroller -->
+      <!-- Android Tablet Dokunmatik Kontroller (3D 4-Yönlü Pad + VUR + ZIPLA) -->
       <div id="touch-controls" class="touch-controls">
-        <div class="dpad-zone" id="dpad-zone">
-          <button type="button" id="btn-left" class="touch-btn dir-btn" aria-label="Sola Git">
-            ◀
-          </button>
-          <button type="button" id="btn-right" class="touch-btn dir-btn" aria-label="Sağa Git">
-            ▶
-          </button>
+        <!-- 3D / 2D Hareket Alanı -->
+        <div class="dpad-container" id="dpad-zone">
+          <button type="button" id="btn-up" class="touch-btn dir-btn dpad-up" aria-label="İleri Koş">▲</button>
+          <div class="dpad-mid-row">
+            <button type="button" id="btn-left" class="touch-btn dir-btn dpad-left" aria-label="Sola Git">◀</button>
+            <button type="button" id="btn-down" class="touch-btn dir-btn dpad-down" aria-label="Geri Git">▼</button>
+            <button type="button" id="btn-right" class="touch-btn dir-btn dpad-right" aria-label="Sağa Git">▶</button>
+          </div>
         </div>
 
+        <!-- Sağ Başparmak: VUR (Saldırı) ve ZIPLA -->
         <div class="action-zone">
+          <button type="button" id="btn-attack" class="touch-btn attack-btn" aria-label="Canavara Vur">
+            <span class="atk-icon">⚔️</span>
+            <span class="atk-label">VUR</span>
+          </button>
           <button type="button" id="btn-jump" class="touch-btn jump-btn" aria-label="Zıpla">
             <span class="jump-arrow">⬆</span>
             <span class="jump-label">ZIPLA</span>
@@ -189,18 +229,18 @@
       <!-- Tur Tamamlandı (Zafer) Kutlama Penceresi -->
       <div id="victory-modal" class="modal-backdrop hidden">
         <div class="victory-card">
-          <div class="victory-crown">🏆</div>
+          <div class="victory-crown" id="victory-icon">🏆</div>
           <h2 id="victory-title">Tebrikler!</h2>
-          <p id="victory-subtitle">1. Yıldız Parkuru Tamamlandı!</p>
+          <p id="victory-subtitle">Parkur Tamamlandı!</p>
 
           <div class="victory-avatar-box">
-            <canvas id="victory-avatar-canvas" width="140" height="130"></canvas>
+            <canvas id="victory-avatar-canvas" width="140" height="125"></canvas>
           </div>
 
           <div class="victory-stats">
             <div class="stat-pill">
               <span class="stat-label">Toplanan Yıldız</span>
-              <span class="stat-value" id="victory-stars">⭐ 18 / 20</span>
+              <span class="stat-value" id="victory-stars">⭐ 18</span>
             </div>
             <div class="stat-pill">
               <span class="stat-label">Bitirme Süresi</span>
@@ -209,18 +249,102 @@
           </div>
 
           <div class="victory-actions">
-            <button type="button" id="btn-victory-replay" class="secondary-btn">🔄 Tekrar Oyna</button>
-            <button type="button" id="btn-victory-maps" class="secondary-btn">🗺️ Harita Seç</button>
+            <button type="button" id="btn-victory-replay" class="secondary-btn">🔄 Tekrar</button>
+            <button type="button" id="btn-victory-maps" class="secondary-btn">🗺️ Parkurlar</button>
+            <button type="button" id="btn-victory-party" class="party-cta-btn hidden">🎉 Parti Oylaması</button>
             <button type="button" id="btn-victory-next" class="primary-btn pulse-btn">Sonraki Parkur ➜</button>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- LOBİ PARTİ VE HARİTA OYLAMA PENCERESİ -->
+    <div id="party-modal" class="modal-backdrop hidden">
+      <div class="party-card">
+        <div class="party-modal-header">
+          <h2>🎉 Arkadaşlarla Parti & Parkur Oylaması</h2>
+          <button type="button" id="btn-party-close" class="icon-btn dark-close">✕</button>
+        </div>
+
+        <div id="party-error-box" class="party-error-box hidden"></div>
+
+        <!-- Henüz Partide Değilken: Oluştur veya Kodu Gir -->
+        <div id="party-setup-view" class="party-setup-view">
+          <div class="party-box">
+            <h3>✨ Yeni Parti Kur</h3>
+            <p>4 haneli parti kodu oluştur ve arkadaşlarına söyle!</p>
+            <button type="button" id="btn-create-party" class="primary-btn">🎉 Parti Oluştur</button>
+          </div>
+
+          <div class="party-divider">VEYA</div>
+
+          <div class="party-box">
+            <h3>🤝 Arkadaşının Partisine Katıl</h3>
+            <p>Arkadaşının ekranındaki Parti Kodunu gir:</p>
+            <div class="party-join-row">
+              <input
+                type="text"
+                id="party-code-input"
+                maxlength="8"
+                placeholder="Örn: 4829"
+                autocomplete="off"
+              />
+              <button type="button" id="btn-join-party" class="party-cta-btn">Katıl ➜</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parti İçindeyken: Oyuncular + 120 Parkur Oylaması + En Çok Oy Alanı Başlat -->
+        <div id="party-room-view" class="party-room-view hidden">
+          <div class="party-code-banner">
+            <div>
+              <span class="code-caption">PARTİ KODU:</span>
+              <strong id="party-active-code" class="code-digits">----</strong>
+            </div>
+            <div class="code-actions">
+              <button type="button" id="btn-copy-code" class="secondary-btn small-btn">📋 Kopyala</button>
+              <button type="button" id="btn-leave-party" class="secondary-btn small-btn danger-btn">🚪 Ayrıl</button>
+            </div>
+          </div>
+
+          <div class="party-columns">
+            <!-- Sol: Bağlı Arkadaşlar ve Oyları -->
+            <div class="party-members-panel">
+              <h3>👥 Partideki Arkadaşlar</h3>
+              <div id="party-members-list" class="party-members-list"></div>
+            </div>
+
+            <!-- Sağ: 120 Parkurdan İstediğine Oy Ver! -->
+            <div class="party-vote-panel">
+              <h3>🗳️ Oynamak İstediğin Parkura Oy Ver</h3>
+              <div class="vote-selectors">
+                <select id="party-world-select" class="party-select"></select>
+                <select id="party-level-select" class="party-select"></select>
+                <button type="button" id="btn-cast-vote" class="party-cta-btn">🗳️ Oy Ver!</button>
+              </div>
+
+              <div class="winning-vote-box">
+                <div class="winning-label">🏆 Şu An En Çok Oy Alan Parkur:</div>
+                <div id="party-winning-title" class="winning-title">Parkur #1</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="party-launch-footer">
+            <button type="button" id="btn-party-start" class="primary-btn pulse-btn">
+              🚀 En Çok Oy Alan Parkuru Birlikte Başlat!
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="js/audio.js"></script>
   <script src="js/avatars.js"></script>
   <script src="js/maps.js"></script>
+  <script src="js/party.js"></script>
+  <script src="js/renderer3d.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

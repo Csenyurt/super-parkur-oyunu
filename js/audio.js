@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Web Audio API Ses Sentezleyici (Harici ses dosyası gerektirmez, %100 çevrimdışı)
+   Web Audio API Ses Sentezleyici (Savaş, Meteor, Boss ve Prenses Ceylin Dahil!)
    ========================================================================== */
 
 (function () {
@@ -32,14 +32,14 @@
     const gain = ctx.createGain();
 
     osc.type = type || "sine";
-    osc.frequency.setValueAtTime(freqStart, start);
+    osc.frequency.setValueAtTime(Math.max(20, freqStart), start);
     if (freqEnd && freqEnd !== freqStart) {
       osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), start + duration);
     }
 
     const vol = volume || 0.16;
     gain.gain.setValueAtTime(0.001, start);
-    gain.gain.linearRampToValueAtTime(vol, start + 0.015);
+    gain.gain.linearRampToValueAtTime(vol, start + 0.014);
     gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
 
     osc.connect(gain);
@@ -71,19 +71,64 @@
       playTone(480, 680, 0.08, "sine", 0.14, 0);
     },
     jump: function () {
-      playTone(250, 560, 0.16, "triangle", 0.18, 0);
+      playTone(250, 560, 0.15, "triangle", 0.17, 0);
     },
     doubleJump: function () {
-      playTone(460, 740, 0.12, "sine", 0.15, 0);
-      playTone(680, 1020, 0.14, "triangle", 0.15, 0.05);
+      playTone(460, 740, 0.11, "sine", 0.14, 0);
+      playTone(680, 1020, 0.13, "triangle", 0.14, 0.05);
     },
     bounce: function () {
-      playTone(190, 760, 0.28, "sine", 0.22, 0);
-      playTone(380, 920, 0.2, "triangle", 0.12, 0.06);
+      playTone(190, 780, 0.27, "sine", 0.22, 0);
+      playTone(380, 940, 0.19, "triangle", 0.12, 0.06);
+    },
+    attack: function () {
+      playTone(720, 260, 0.12, "sawtooth", 0.13, 0);
+      playTone(980, 440, 0.1, "triangle", 0.12, 0.02);
+    },
+    monsterKill: function () {
+      playTone(320, 640, 0.09, "square", 0.12, 0);
+      playTone(640, 960, 0.12, "triangle", 0.15, 0.05);
+    },
+    hurt: function () {
+      playTone(220, 95, 0.22, "sawtooth", 0.18, 0);
+    },
+    meteorBoom: function () {
+      playTone(140, 38, 0.36, "sawtooth", 0.22, 0);
+      playTone(95, 28, 0.42, "triangle", 0.22, 0.04);
+    },
+    shatter: function () {
+      playTone(260, 80, 0.2, "square", 0.13, 0);
+      playTone(190, 65, 0.22, "sawtooth", 0.12, 0.05);
+    },
+    princessCeylin: function () {
+      // Sihirli Arp Melodisi ✨👑
+      const notes = [523, 659, 784, 1046, 1318, 1568];
+      for (let i = 0; i < notes.length; i++) {
+        playTone(notes[i], notes[i] * 1.02, 0.24, "triangle", 0.18, i * 0.07);
+      }
+    },
+    wandZap: function () {
+      playTone(1200, 480, 0.18, "sine", 0.18, 0);
+      playTone(880, 1760, 0.22, "triangle", 0.16, 0.05);
+    },
+    bossIntro: function () {
+      const notes = [146, 138, 130, 110];
+      for (let i = 0; i < notes.length; i++) {
+        playTone(notes[i], notes[i] * 0.96, 0.26, "sawtooth", 0.19, i * 0.18);
+      }
+    },
+    bossHit: function () {
+      playTone(180, 420, 0.12, "square", 0.17, 0);
+    },
+    bossDefeat: function () {
+      const notes = [392, 523, 659, 784, 1046, 1318];
+      for (let i = 0; i < notes.length; i++) {
+        playTone(notes[i], notes[i] * 1.04, 0.25, "triangle", 0.22, i * 0.09);
+      }
     },
     star: function () {
-      playTone(880, 988, 0.09, "sine", 0.15, 0);
-      playTone(1175, 1318, 0.16, "triangle", 0.16, 0.06);
+      playTone(880, 988, 0.09, "sine", 0.14, 0);
+      playTone(1175, 1318, 0.15, "triangle", 0.15, 0.06);
     },
     bigStar: function () {
       const notes = [659, 784, 1046, 1318];
